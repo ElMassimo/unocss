@@ -781,6 +781,12 @@ export interface UnocssPluginContext<Config extends UserConfig = UserConfig> {
    * Get regexes to match virtual module ids
    */
   getVMPRegexes: () => Promise<{ prefix: string, RESOLVED_ID_WITH_QUERY_RE: RegExp, RESOLVED_ID_RE: RegExp }>
+
+  /**
+   * Virtual entry alias regexes for resolving import specifiers.
+   * For named instances, these only match that instance's imports.
+   */
+  virtualEntryAliases: RegExp[]
 }
 
 export interface SourceMap {

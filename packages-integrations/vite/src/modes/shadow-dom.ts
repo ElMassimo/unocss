@@ -1,8 +1,9 @@
 import type { UnocssPluginContext } from '@unocss/core'
 import type { Plugin } from 'vite'
 import { CSS_PLACEHOLDER } from '#integration/constants'
+import { pluginName } from '../utils'
 
-export function ShadowDomModuleModePlugin(ctx: UnocssPluginContext): Plugin {
+export function ShadowDomModuleModePlugin(ctx: UnocssPluginContext, instanceName?: string): Plugin {
   const partExtractorRegex = /^part-\[(.+)\]:/
   // eslint-disable-next-line regexp/no-super-linear-backtracking
   const nameRegexp = /<([^\s^!>]+)\s*([^>]*)>/
@@ -110,7 +111,7 @@ export function ShadowDomModuleModePlugin(ctx: UnocssPluginContext): Plugin {
   }
 
   return {
-    name: 'unocss:shadow-dom',
+    name: pluginName('shadow-dom', instanceName),
     enforce: 'pre',
     async transform(code, id) {
       const css = await transformWebComponent(code, id)

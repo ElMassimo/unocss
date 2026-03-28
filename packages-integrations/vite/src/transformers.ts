@@ -1,8 +1,9 @@
 import type { UnocssPluginContext } from '@unocss/core'
 import type { Plugin } from 'vite'
 import { applyTransformers } from '#integration/transformers'
+import { pluginName } from './utils'
 
-export function createTransformerPlugins(ctx: UnocssPluginContext): Plugin[] {
+export function createTransformerPlugins(ctx: UnocssPluginContext, instanceName?: string): Plugin[] {
   const orders = ['default', 'pre', 'post'] as const
   return orders.map((_order): Plugin => {
     const order = _order === 'default' ? undefined : _order
@@ -11,7 +12,7 @@ export function createTransformerPlugins(ctx: UnocssPluginContext): Plugin[] {
         .then(t => t?.code)
     }
     return {
-      name: `unocss:transformers:${_order}`,
+      name: pluginName(`transformers:${_order}`, instanceName),
       enforce: order,
       transform(code, id) {
         return applyTransformers(ctx, code, id, order)

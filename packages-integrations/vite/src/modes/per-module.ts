@@ -4,11 +4,12 @@ import { Buffer } from 'node:buffer'
 import { getHash } from '#integration/hash'
 import { resolveId, resolveLayer } from '#integration/layers'
 import { getPath } from '#integration/utils'
+import { pluginName } from '../utils'
 
-const VIRTUAL_PREFIX = '/@unocss/'
 const SCOPE_IMPORT_RE = / from (['"])(@unocss\/scope)\1/
 
-export function PerModuleModePlugin(ctx: UnocssPluginContext): Plugin[] {
+export function PerModuleModePlugin(ctx: UnocssPluginContext, instanceName?: string): Plugin[] {
+  const VIRTUAL_PREFIX = instanceName ? `/@unocss-${instanceName}/` : '/@unocss/'
   const moduleMap = new Map<string, [string, string]>()
   let server: ViteDevServer | undefined
 
@@ -33,7 +34,7 @@ export function PerModuleModePlugin(ctx: UnocssPluginContext): Plugin[] {
 
   return [
     {
-      name: 'unocss:module-scope:pre',
+      name: pluginName('module-scope:pre', instanceName),
       enforce: 'pre',
       async resolveId(id) {
         const entry = await resolveId(ctx, id)
@@ -75,7 +76,7 @@ export function PerModuleModePlugin(ctx: UnocssPluginContext): Plugin[] {
       },
     },
     {
-      name: 'unocss:module-scope',
+      name: pluginName('module-scope', instanceName),
       enforce: 'post',
       configureServer(_server) {
         server = _server

@@ -8,10 +8,12 @@ import { getLayerPlaceholder, resolveId, resolveLayer } from '#integration/layer
 import { applyTransformers } from '#integration/transformers'
 import { getPath } from '#integration/utils'
 import { LAYER_IMPORTS, LAYER_PREFLIGHTS } from '@unocss/core'
-import { MESSAGE_UNOCSS_ENTRY_NOT_FOUND } from './shared'
+import { pluginName } from '../../utils'
+import { getEntryNotFoundMessage } from './shared'
 
-export function GlobalModeBuildPlugin(ctx: UnocssPluginContext<VitePluginConfig>): Plugin[] {
+export function GlobalModeBuildPlugin(ctx: UnocssPluginContext<VitePluginConfig>, instanceName?: string): Plugin[] {
   const { ready, extract, tokens, filter, getConfig, tasks, flushTasks } = ctx
+  const MESSAGE_UNOCSS_ENTRY_NOT_FOUND = getEntryNotFoundMessage(instanceName)
   const vfsLayers = new Map<string, string>()
   const resolveContexts = new Map<string, Rollup.PluginContext>()
   const unocssImporters = new Set<string>()
@@ -58,7 +60,7 @@ export function GlobalModeBuildPlugin(ctx: UnocssPluginContext<VitePluginConfig>
 
   return [
     {
-      name: 'unocss:global:build:scan',
+      name: pluginName('global:build:scan', instanceName),
       apply: 'build',
       enforce: 'pre',
       async buildStart() {
@@ -159,7 +161,7 @@ export function GlobalModeBuildPlugin(ctx: UnocssPluginContext<VitePluginConfig>
       },
     },
     {
-      name: 'unocss:global:content',
+      name: pluginName('global:content', instanceName),
       enforce: 'pre',
       configResolved(config) {
         viteConfig = config
@@ -169,11 +171,12 @@ export function GlobalModeBuildPlugin(ctx: UnocssPluginContext<VitePluginConfig>
       },
     },
     {
-      name: 'unocss:global:build:generate',
+      name: pluginName('global:build:generate', instanceName),
       apply: 'build',
       async renderChunk(_, chunk, options) {
         const { RESOLVED_ID_RE } = await ctx.getVMPRegexes()
-        const entryModules = Object.keys(chunk.modules).filter(id => RESOLVED_ID_RE.test(id))
+        const allModuleKeys = Object.keys(chunk.modules)
+        const entryModules = allModuleKeys.filter(id => RESOLVED_ID_RE.test(id))
         if (!entryModules.length)
           return null
 

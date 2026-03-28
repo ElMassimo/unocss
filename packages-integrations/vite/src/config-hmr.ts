@@ -1,10 +1,13 @@
 import type { UnocssPluginContext } from '@unocss/core'
 import type { Plugin } from 'vite'
+import { pluginName } from './utils'
 
-export function ConfigHMRPlugin(ctx: UnocssPluginContext): Plugin | undefined {
+export function ConfigHMRPlugin(ctx: UnocssPluginContext, instanceName?: string): Plugin | undefined {
   const { ready } = ctx
+  const configChangedEvent = instanceName ? `unocss:${instanceName}:config-changed` : 'unocss:config-changed'
+
   return {
-    name: 'unocss:config',
+    name: pluginName('config', instanceName),
     async configResolved(config) {
       await ctx.updateRoot(config.root)
     },
@@ -24,7 +27,7 @@ export function ConfigHMRPlugin(ctx: UnocssPluginContext): Plugin | undefined {
 
         server.ws.send({
           type: 'custom',
-          event: 'unocss:config-changed',
+          event: configChangedEvent,
         })
       })
     },

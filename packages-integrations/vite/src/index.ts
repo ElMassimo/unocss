@@ -19,6 +19,8 @@ export * from './modes/per-module'
 export * from './modes/vue-scoped'
 export * from './types'
 
+export { pluginName } from './utils'
+
 export function defineConfig<Theme extends object>(config: VitePluginConfig<Theme>) {
   return config
 }
@@ -32,6 +34,14 @@ export default function UnocssPlugin<Theme extends object>(
   configOrPath?: VitePluginConfig<Theme> | string,
   defaults: UserConfigDefaults = {},
 ): Plugin[] {
+  const inlineConfig = (configOrPath && typeof configOrPath !== 'string') ? configOrPath : {} as VitePluginConfig<Theme>
+  const name = inlineConfig.name
+
+  // Auto-set virtualModulePrefix for named instances to avoid collisions
+  if (name && !inlineConfig.virtualModulePrefix) {
+    ;(inlineConfig as any).virtualModulePrefix = `__uno_${name}`
+  }
+
   const ctx = createContext<VitePluginConfig>(
     configOrPath as any,
     {
@@ -41,16 +51,18 @@ export default function UnocssPlugin<Theme extends object>(
         ? (configOrPath?.legacy || { renderModernChunks: true })
         : { renderModernChunks: true },
     },
+    [],
+    () => {},
+    name,
   )
-  const inlineConfig = (configOrPath && typeof configOrPath !== 'string') ? configOrPath : {}
   const mode = inlineConfig.mode ?? 'global'
 
   const plugins = [
-    ConfigHMRPlugin(ctx),
-    ...createTransformerPlugins(ctx),
-    ...createDevtoolsPlugin(ctx, inlineConfig),
+    ConfigHMRPlugin(ctx, name),
+    ...createTransformerPlugins(ctx, name),
+    ...createDevtoolsPlugin(ctx, inlineConfig, name),
     {
-      name: 'unocss:api',
+      name: name ? `unocss:${name}:api` : 'unocss:api',
       api: <UnocssVitePluginAPI>{
         getContext: () => ctx,
         getMode: () => mode,
@@ -62,25 +74,25 @@ export default function UnocssPlugin<Theme extends object>(
     plugins.push(UnocssInspector(ctx) as any)
 
   if (mode === 'per-module') {
-    plugins.push(...PerModuleModePlugin(ctx))
+    plugins.push(...PerModuleModePlugin(ctx, name))
   }
   else if (mode === 'vue-scoped') {
-    plugins.push(VueScopedPlugin(ctx))
+    plugins.push(VueScopedPlugin(ctx, name))
   }
   // @ts-expect-error alerts users who were already using this mode before it became its own package
   else if (mode === 'svelte-scoped') {
     throw new Error('[unocss] svelte-scoped mode is now its own package, please use @unocss/svelte-scoped according to the docs')
   }
   else if (mode === 'shadow-dom') {
-    plugins.push(ShadowDomModuleModePlugin(ctx))
+    plugins.push(ShadowDomModuleModePlugin(ctx, name))
   }
   else if (mode === 'global') {
-    plugins.push(...GlobalModePlugin(ctx))
+    plugins.push(...GlobalModePlugin(ctx, name))
   }
   else if (mode === 'dist-chunk') {
     plugins.push(
-      ChunkModeBuildPlugin(ctx),
-      ...GlobalModeDevPlugin(ctx),
+      ChunkModeBuildPlugin(ctx, name),
+      ...GlobalModeDevPlugin(ctx, name),
     )
   }
   else {

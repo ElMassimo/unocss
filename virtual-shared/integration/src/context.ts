@@ -4,7 +4,7 @@ import process from 'node:process'
 import { createRecoveryConfigLoader } from '@unocss/config'
 import { BetterMap, createGenerator } from '@unocss/core'
 import { createFilter } from 'unplugin-utils'
-import { CSS_PLACEHOLDER, IGNORE_COMMENT, INCLUDE_COMMENT, SKIP_COMMENT_RE } from './constants'
+import { createNamedEntryAlias, CSS_PLACEHOLDER, IGNORE_COMMENT, INCLUDE_COMMENT, SKIP_COMMENT_RE, VIRTUAL_ENTRY_ALIAS } from './constants'
 import { defaultPipelineExclude, defaultPipelineInclude } from './defaults'
 import { deprecationCheck } from './deprecation'
 
@@ -13,6 +13,7 @@ export function createContext<Config extends UserConfig<any> = UserConfig<any>>(
   defaults: UserConfigDefaults = {},
   extraConfigSources: LoadConfigSource[] = [],
   resolveConfigResult: (config: LoadConfigResult<Config>) => void = () => { },
+  instanceName?: string,
 ): UnocssPluginContext<Config> {
   let root = process.cwd()
   let rawConfig = {} as Config
@@ -28,6 +29,10 @@ export function createContext<Config extends UserConfig<any> = UserConfig<any>>(
     defaultPipelineExclude,
     { resolve: typeof configOrPath === 'string' ? configOrPath : root },
   )
+
+  const virtualEntryAliases = instanceName
+    ? createNamedEntryAlias(instanceName)
+    : VIRTUAL_ENTRY_ALIAS
 
   const invalidations: Array<() => void> = []
   const reloadListeners: Array<() => void> = []
@@ -163,5 +168,6 @@ export function createContext<Config extends UserConfig<any> = UserConfig<any>>(
     updateRoot,
     getConfigFileList: () => configFileList,
     getVMPRegexes,
+    virtualEntryAliases,
   }
 }

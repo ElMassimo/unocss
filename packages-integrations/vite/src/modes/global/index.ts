@@ -5,9 +5,9 @@ import { GlobalModeDevPlugin } from './dev'
 export * from './build'
 export * from './dev'
 
-export function GlobalModePlugin(ctx: UnocssPluginContext) {
+export function GlobalModePlugin(ctx: UnocssPluginContext, instanceName?: string) {
   return [
-    ...GlobalModeBuildPlugin(ctx),
-    ...GlobalModeDevPlugin(ctx),
+    ...GlobalModeBuildPlugin(ctx, instanceName),
+    ...GlobalModeDevPlugin(ctx, instanceName),
   ]
 }
