@@ -13,6 +13,9 @@ export const restHandlers = [
   http.get(/googleapis/, () => {
     return new HttpResponse(googleResponse, { status: 200, headers: { 'Content-Type': 'text/css' } })
   }),
+  http.get(/fonts\.gstatic\.com/, () => {
+    return new HttpResponse('mock-font-data', { status: 200, headers: { 'Content-Type': 'font/woff2' } })
+  }),
   http.get('https://api.fontsource.org/v1/variable/:id', () => {
     return HttpResponse.json(variableMockData, { status: 200 })
   }),
