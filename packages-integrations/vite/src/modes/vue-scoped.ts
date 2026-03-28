@@ -2,8 +2,9 @@ import type { UnocssPluginContext } from '@unocss/core'
 import type { Plugin } from 'vite'
 import { defaultPipelineExclude } from '#integration/defaults'
 import { createFilter } from 'unplugin-utils'
+import { pluginName } from '../utils'
 
-export function VueScopedPlugin(ctx: UnocssPluginContext): Plugin {
+export function VueScopedPlugin(ctx: UnocssPluginContext, instanceName?: string): Plugin {
   let filter = createFilter([/\.vue$/], defaultPipelineExclude)
 
   async function transformSFC(code: string) {
@@ -15,7 +16,7 @@ export function VueScopedPlugin(ctx: UnocssPluginContext): Plugin {
   }
 
   return {
-    name: 'unocss:vue-scoped',
+    name: pluginName('vue-scoped', instanceName),
     enforce: 'pre',
     async configResolved() {
       const { config } = await ctx.ready

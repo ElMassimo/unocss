@@ -8,16 +8,18 @@ import { resolveId, resolveLayer } from '#integration/layers'
 import { getPath } from '#integration/utils'
 import { notNull } from '@unocss/core'
 import MagicString from 'magic-string'
-import { MESSAGE_UNOCSS_ENTRY_NOT_FOUND } from './shared'
+import { pluginName } from '../../utils'
+import { getEntryNotFoundMessage } from './shared'
 
 const WARN_TIMEOUT = 20000
-const WS_EVENT_PREFIX = 'unocss:hmr'
 const HASH_LENGTH = 6
 
 type TimeoutTimer = ReturnType<typeof setTimeout> | undefined
 
-export function GlobalModeDevPlugin(ctx: UnocssPluginContext): Plugin[] {
+export function GlobalModeDevPlugin(ctx: UnocssPluginContext, instanceName?: string): Plugin[] {
   const { tokens, tasks, flushTasks, affectedModules, onInvalidate, extract, filter, getConfig } = ctx
+  const wsEventPrefix = instanceName ? `unocss:${instanceName}:hmr` : 'unocss:hmr'
+  const MESSAGE_UNOCSS_ENTRY_NOT_FOUND = getEntryNotFoundMessage(instanceName)
   const servers: ViteDevServer[] = []
   const entries = new Set<string>()
 
@@ -119,13 +121,13 @@ export function GlobalModeDevPlugin(ctx: UnocssPluginContext): Plugin[] {
 
   return [
     {
-      name: 'unocss:global',
+      name: pluginName('global', instanceName),
       apply: 'serve',
       enforce: 'pre',
       async configureServer(_server) {
         servers.push(_server)
 
-        _server.ws.on(WS_EVENT_PREFIX, async ([layer]: string[]) => {
+        _server.ws.on(wsEventPrefix, async ([layer]: string[]) => {
           const preHash = lastServedHash.get(layer)
           await generateCSS(layer)
           if (lastServedHash.get(layer) !== preHash)
@@ -183,7 +185,7 @@ export function GlobalModeDevPlugin(ctx: UnocssPluginContext): Plugin[] {
       },
     },
     {
-      name: 'unocss:global:post',
+      name: pluginName('global:post', instanceName),
       apply(config, env) {
         return env.command === 'serve' && !config.build?.ssr
       },
@@ -200,7 +202,7 @@ try {
   if (!hash)
     console.warn('[unocss-hmr]', 'failed to get unocss hash, hmr might not work')
   else
-    await import.meta.hot.send('${WS_EVENT_PREFIX}', ['${layer}']);
+    await import.meta.hot.send('${wsEventPrefix}', ['${layer}']);
 } catch (e) {
   console.warn('[unocss-hmr]', e)
 }

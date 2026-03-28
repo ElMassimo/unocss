@@ -10,4 +10,15 @@ export const SKIP_COMMENT_RE = new RegExp(`(\/\/\\s*?${SKIP_START_COMMENT}\\s*?|
 export const VIRTUAL_ENTRY_ALIAS = [
   /^(?:virtual:)?uno(?::(.+))?\.css(\?.*)?$/,
 ]
+
+/**
+ * Create virtual entry aliases for a named UnoCSS instance.
+ * Matches `uno:name.css`, `virtual:uno:name.css`, `uno:name:layer.css`, etc.
+ */
+export function createNamedEntryAlias(name: string): RegExp[] {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return [
+    new RegExp(`^(?:virtual:)?uno:${escaped}(?::(.+))?\\.css(\\?.*)?$`),
+  ]
+}
 export const LAYER_MARK_ALL = '__ALL__'

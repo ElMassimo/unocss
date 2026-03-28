@@ -2,6 +2,21 @@ import type { UserConfig } from '@unocss/core'
 
 export interface VitePluginConfig<Theme extends object = object> extends UserConfig<Theme> {
   /**
+   * A unique name for this UnoCSS plugin instance.
+   *
+   * When provided, allows multiple UnoCSS plugin instances to coexist in the same
+   * Vite config with separate configurations and independent CSS outputs.
+   *
+   * Each named instance gets its own virtual module import:
+   * - `import 'uno:admin.css'` for `name: 'admin'`
+   * - `import 'uno:public.css'` for `name: 'public'`
+   * - `import 'uno:admin:utilities.css'` for a specific layer
+   *
+   * Unnamed instances use the default `import 'uno.css'`.
+   */
+  name?: string
+
+  /**
    * Enable UnoCSS inspector
    *
    * @default true

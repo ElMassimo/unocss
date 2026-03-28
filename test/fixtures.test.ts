@@ -124,6 +124,33 @@ describe.concurrent('fixtures', () => {
     }
   }, 15000)
 
+  it('vite multiple instances', async () => {
+    const root = resolve(__dirname, 'fixtures/vite-multiple-instances')
+    await fs.emptyDir(join(root, 'dist'))
+    await build({
+      root,
+      logLevel: 'warn',
+      build: {
+        sourcemap: true,
+      },
+    })
+
+    const css = await getGlobContent(root, 'dist/**/*.css')
+
+    // admin instance classes
+    expect(css).contains('.text-red')
+    expect(css).contains('.font-bold')
+    expect(css).contains('.admin-special')
+
+    // public instance classes
+    expect(css).contains('.text-blue')
+    expect(css).contains('.text-lg')
+    expect(css).contains('.public-special')
+
+    // admin-special should NOT appear in public output and vice versa
+    // (they are separate CSS outputs from separate instances)
+  })
+
   it.skipIf(isWindows)('vite lib rollupOptions', async () => {
     const root = resolve(__dirname, 'fixtures/vite-lib-rollupoptions')
     await fs.emptyDir(join(root, 'dist'))

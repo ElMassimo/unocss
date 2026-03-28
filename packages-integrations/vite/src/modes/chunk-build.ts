@@ -1,13 +1,14 @@
 import type { UnocssPluginContext } from '@unocss/core'
 import type { Plugin, Rollup } from 'vite'
+import { pluginName } from '../utils'
 
-export function ChunkModeBuildPlugin(ctx: UnocssPluginContext): Plugin {
+export function ChunkModeBuildPlugin(ctx: UnocssPluginContext, instanceName?: string): Plugin {
   let cssPlugin: Plugin | undefined
 
   const files: Record<string, string> = {}
 
   return {
-    name: 'unocss:chunk',
+    name: pluginName('chunk', instanceName),
     apply: 'build',
     enforce: 'pre',
     configResolved(config) {

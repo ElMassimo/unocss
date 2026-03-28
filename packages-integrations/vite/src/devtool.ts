@@ -7,23 +7,9 @@ import fs from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { toEscapedSelector } from '@unocss/core'
+import { pluginName } from './utils'
 
 const _dirname = typeof __dirname !== 'undefined' ? __dirname : dirname(fileURLToPath(import.meta.url))
-
-const DEVTOOLS_MODULE_ID = 'virtual:unocss-devtools'
-const MOCK_CLASSES_MODULE_ID = 'virtual:unocss-mock-classes'
-const MOCK_CLASSES_PATH = '/@unocss/mock-classes'
-const DEVTOOLS_PATH = '/@unocss/devtools'
-const DEVTOOLS_CSS_PATH = '/@unocss/devtools.css'
-
-const devtoolCss = new Set<string>()
-
-const MODULES_MAP: Record<string, string | undefined> = {
-  [DEVTOOLS_MODULE_ID]: DEVTOOLS_PATH,
-  [MOCK_CLASSES_MODULE_ID]: MOCK_CLASSES_PATH,
-}
-
-const BASE_POST_PATH = '/@unocss-devtools-update'
 
 function getBodyJson(req: IncomingMessage) {
   return new Promise<any>((resolve, reject) => {
@@ -41,7 +27,22 @@ function getBodyJson(req: IncomingMessage) {
   })
 }
 
-export function createDevtoolsPlugin(ctx: UnocssPluginContext, pluginConfig: VitePluginConfig<any>): Plugin[] {
+export function createDevtoolsPlugin(ctx: UnocssPluginContext, pluginConfig: VitePluginConfig<any>, instanceName?: string): Plugin[] {
+  const suffix = instanceName ? `-${instanceName}` : ''
+  const DEVTOOLS_MODULE_ID = `virtual:unocss${suffix}-devtools`
+  const MOCK_CLASSES_MODULE_ID = `virtual:unocss${suffix}-mock-classes`
+  const MOCK_CLASSES_PATH = `/@unocss${suffix}/mock-classes`
+  const DEVTOOLS_PATH = `/@unocss${suffix}/devtools`
+  const DEVTOOLS_CSS_PATH = `/@unocss${suffix}/devtools.css`
+  const BASE_POST_PATH = `/@unocss${suffix}-devtools-update`
+
+  const devtoolCss = new Set<string>()
+
+  const MODULES_MAP: Record<string, string | undefined> = {
+    [DEVTOOLS_MODULE_ID]: DEVTOOLS_PATH,
+    [MOCK_CLASSES_MODULE_ID]: MOCK_CLASSES_PATH,
+  }
+
   let config: ResolvedConfig
   let server: ViteDevServer | undefined
   let clientCode = ''
@@ -90,7 +91,7 @@ export function createDevtoolsPlugin(ctx: UnocssPluginContext, pluginConfig: Vit
 
   return [
     {
-      name: 'unocss:devtools',
+      name: pluginName('devtools', instanceName),
 
       configResolved(_config) {
         config = _config

@@ -1,6 +1,6 @@
 import type { UnocssPluginContext } from '@unocss/core'
 import { resolve } from 'pathe'
-import { LAYER_MARK_ALL, VIRTUAL_ENTRY_ALIAS } from './constants'
+import { LAYER_MARK_ALL } from './constants'
 
 export async function resolveId(ctx: UnocssPluginContext, id: string, importer?: string) {
   const { RESOLVED_ID_WITH_QUERY_RE, prefix } = await ctx.getVMPRegexes()
@@ -9,7 +9,7 @@ export async function resolveId(ctx: UnocssPluginContext, id: string, importer?:
     return id
   }
 
-  for (const alias of VIRTUAL_ENTRY_ALIAS) {
+  for (const alias of ctx.virtualEntryAliases) {
     const match = id.match(alias)
     if (match) {
       let virtual = match[1]
